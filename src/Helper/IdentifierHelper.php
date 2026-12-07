@@ -44,11 +44,27 @@ class IdentifierHelper
     private static array $id_parameters = ['ID'];
 
     /**
+     * Classes mapped to an existing field which holds each record's UUID as a string. These
+     * classes use that field in URLs instead of the "Uuid" field of {@link UuidExtension}.
+     *
+     * @var    array<class-string<DataObject>, string>
+     * @config
+     */
+    private static array $uuid_fields = [];
+
+    /**
      * ModelAdmin URL segments mapped to each tab's GridField name and record class.
      *
      * @var array<string, array<string, string>>|null
      */
     private ?array $adminTabs = null;
+
+    /**
+     * Classes that use UUIDs, whose parent class does not, and whose table exists.
+     *
+     * @var string[]|null
+     */
+    private ?array $uuidClasses = null;
 
     /**
      * Returns the record class of each "item" segment in a URL path, keyed by the segment's index.
@@ -103,7 +119,7 @@ class IdentifierHelper
     {
         return $class
             && is_subclass_of($class, DataObject::class)
-            && $class::has_extension(UuidExtension::class);
+            && ($this->uuidField($class) || $class::has_extension(UuidExtension::class));
     }
 
     /**
@@ -127,8 +143,12 @@ class IdentifierHelper
     public function recordId(string $uuid, ?string $class = null): ?int
     {
         foreach ($class ? [$class] : $this->uuidClasses() as $candidate) {
-            // @phpstan-ignore argument.templateType
-            if ($record = UuidExtension::getByUuid($candidate, $uuid)) {
+            if (
+                $record = ($field = $this->uuidField($candidate)) ?
+                    DataObject::get($candidate)->filter($field, $uuid)->first() :
+                    // @phpstan-ignore argument.templateType
+                    UuidExtension::getByUuid($candidate, $uuid)
+            ) {
                 return (int) $record->ID;
             }
         }
@@ -147,9 +167,13 @@ class IdentifierHelper
         $uuids = [];
 
         foreach ($ids as $class => $classIds) {
+            $field = $this->uuidField($class);
+
             foreach (DataObject::get($class)->byIDs(array_unique($classIds)) as $record) {
-                // @phpstan-ignore method.notFound
-                $uuids[$class][(int) $record->ID] = $record->UuidSegment();
+                $uuids[$class][(int) $record->ID] = $field ?
+                    (string) $record->getField($field) :
+                    // @phpstan-ignore method.notFound
+                    $record->UuidSegment();
             }
         }
 
@@ -224,13 +248,21 @@ class IdentifierHelper
      *
      * @return string[]
      */
-    private function uuidClasses(): array
+    public function uuidClasses(): array
     {
-        return array_filter(
+        return $this->uuidClasses ??= array_filter(
             ClassInfo::subclassesFor(DataObject::class, false),
             fn(string $class): bool => $this->usesUuid($class)
                 && !$this->usesUuid(get_parent_class($class) ?: null)
                 && ClassInfo::hasTable(DataObject::getSchema()->tableName($class))
         );
+    }
+
+    /**
+     * Returns the configured field holding the UUIDs of the given class, if any.
+     */
+    private function uuidField(string $class): ?string
+    {
+        return self::config()->get('uuid_fields')[$class] ?? null;
     }
 }

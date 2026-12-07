@@ -6,3 +6,8 @@ Dcentrica\UnguessableIdentifiers\Test\Model\TestChild:
   child:
     Title: Child record
     Parent: =>Dcentrica\UnguessableIdentifiers\Test\Model\TestParent.parent
+
+Dcentrica\UnguessableIdentifiers\Test\Model\TestOwnUuid:
+  own:
+    Title: Own UUID record
+    UUID: 3f2b8c1e-5d4a-4e6f-9a7b-2c1d0e9f8a6b

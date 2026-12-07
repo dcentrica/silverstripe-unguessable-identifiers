@@ -8,8 +8,10 @@ use Dcentrica\UnguessableIdentifiers\Helper\IdentifierHelper;
 use Dcentrica\UnguessableIdentifiers\Test\Model\TestAdmin;
 use Dcentrica\UnguessableIdentifiers\Test\Model\TestChild;
 use Dcentrica\UnguessableIdentifiers\Test\Model\TestController;
+use Dcentrica\UnguessableIdentifiers\Test\Model\TestOwnUuid;
 use Dcentrica\UnguessableIdentifiers\Test\Model\TestParent;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\FunctionalTest;
 
 /**
@@ -22,6 +24,7 @@ class UnguessableIdentifiersTest extends FunctionalTest
     protected static $extra_dataobjects = [
         TestParent::class,
         TestChild::class,
+        TestOwnUuid::class,
     ];
 
     protected static $extra_controllers = [
@@ -119,6 +122,61 @@ class UnguessableIdentifiersTest extends FunctionalTest
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertStringContainsString(sprintf('field/Parents/item/%d', $this->parent->ID), (string) $response->getBody());
+    }
+
+    public function testIdParameterKeepsIdsWithoutUuidClasses(): void
+    {
+        Injector::inst()->registerService(
+            new class extends IdentifierHelper {
+                public function uuidClasses(): array
+                {
+                    return [];
+                }
+            },
+            IdentifierHelper::class
+        );
+        $response = $this->get(sprintf('unguessable-test/show?ID=%d', $this->parent->ID));
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame((string) $this->parent->ID, (string) $response->getBody());
+    }
+
+    public function testOwnUuidFieldShowsInPlaceOfIds(): void
+    {
+        $own = $this->ownUuid();
+        $response = $this->get(sprintf('unguessable-test/field/Parents/item/%s', $own->UUID));
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertStringContainsString(sprintf('show?ID=%s', $own->UUID), (string) $response->getBody());
+        $this->assertStringContainsString(sprintf('field/Parents/item/%s', $own->UUID), (string) $response->getBody());
+    }
+
+    public function testOwnUuidFieldByIdIsNotFound(): void
+    {
+        $own = $this->ownUuid();
+
+        $this->assertSame(404, $this->get(sprintf('unguessable-test/field/Parents/item/%d', $own->ID))->getStatusCode());
+    }
+
+    public function testIdParameterResolvesOwnUuid(): void
+    {
+        $own = $this->ownUuid();
+        $response = $this->get(sprintf('unguessable-test/show?ID=%s', $own->UUID));
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame((string) $own->ID, (string) $response->getBody());
+    }
+
+    /**
+     * Returns the fixture record which holds its own UUID, with its class configured to use it in URLs
+     * and listed by the "Parents" GridField.
+     */
+    private function ownUuid(): TestOwnUuid
+    {
+        Config::modify()->set(IdentifierHelper::class, 'uuid_fields', [TestOwnUuid::class => 'UUID']);
+        Config::modify()->set(IdentifierHelper::class, 'field_classes', ['Parents' => TestOwnUuid::class]);
+
+        return $this->objFromFixture(TestOwnUuid::class, 'own');
     }
 
     private function parentLink(string $identifier): string

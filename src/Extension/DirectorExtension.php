@@ -51,6 +51,10 @@ class DirectorExtension extends Extension
             $request->setUrl(implode('/', $segments));
         }
 
+        if (!$helper->uuidClasses()) {
+            return;
+        }
+
         foreach (IdentifierHelper::config()->get('id_parameters') as $param) {
             $value = (string) $request->getVar($param);
 
