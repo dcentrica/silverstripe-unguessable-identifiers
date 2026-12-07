@@ -29,7 +29,7 @@ App\Model\Team:
     - LeKoala\Uuid\UuidExtension
 ```
 
-Existing records need a UUID. Add `LeKoala\Uuid\PrepopulateUuidExtension` to the same classes and run `dev/build`.
+Existing records need a UUID. Add `LeKoala\Uuid\PrepopulateUuidExtension` to the same classes and run `db:build --flush`.
 
 ## How it works
 
