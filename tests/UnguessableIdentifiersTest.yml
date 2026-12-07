@@ -1,0 +1,8 @@
+Dcentrica\UnguessableIdentifiers\Test\Model\TestParent:
+  parent:
+    Title: Parent record
+
+Dcentrica\UnguessableIdentifiers\Test\Model\TestChild:
+  child:
+    Title: Child record
+    Parent: =>Dcentrica\UnguessableIdentifiers\Test\Model\TestParent.parent

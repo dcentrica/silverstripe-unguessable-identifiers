@@ -1,0 +1,46 @@
+{
+    "name": "dcentrica/silverstripe-unguessable-identifiers",
+    "description": "Shows UUIDs in place of record IDs in Silverstripe URLs, and resolves them back to records",
+    "type": "silverstripe-vendormodule",
+    "keywords": [
+        "silverstripe",
+        "uuid",
+        "gridfield",
+        "enumeration"
+    ],
+    "license": "BSD-3-Clause",
+    "authors": [
+        {
+            "name": "Dcentrica Solutions",
+            "email": "hello@dcentrica.com"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "silverstripe/framework": "^6",
+        "lekoala/silverstripe-uuid": "^2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11",
+        "silverstripe/admin": "^3"
+    },
+    "suggest": {
+        "silverstripe/admin": "Resolves GridField URLs under ModelAdmin sections"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dcentrica\\UnguessableIdentifiers\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Dcentrica\\UnguessableIdentifiers\\Test\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "silverstripe/vendor-plugin": true
+        }
+    }
+}

@@ -1,0 +1,14 @@
+---
+Name: unguessable-identifiers
+After:
+  - '#requestprocessors'
+---
+SilverStripe\Control\Director:
+  extensions:
+    - Dcentrica\UnguessableIdentifiers\Extension\DirectorExtension
+
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Control\Director:
+    properties:
+      Middlewares:
+        UnguessableIdentifiersMiddleware: '%$Dcentrica\UnguessableIdentifiers\Middleware\UnguessableIdentifiersMiddleware'
